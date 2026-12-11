@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyclone Watch</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;background:#eef4f6;color:#10303a}
+header{background:#05505c;color:#fff;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+nav button{background:none;border:0;color:#cfe8e6;font-size:15px;padding:8px 12px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:#fff;border-color:#ff8a65}
+main{max-width:860px;margin:auto;padding:20px}
+section{display:none}section.on{display:block}
+.box{background:#fff;border:1px solid #cddde1;border-radius:6px;padding:18px;margin-bottom:16px}
+input{padding:10px;font-size:16px;width:180px}
+.go{background:#05505c;color:#fff;border:0;padding:11px 18px;border-radius:4px;font-size:15px;cursor:pointer}
+#result{font-size:22px;font-weight:bold;padding:14px;margin-top:14px;border-left:8px solid #999}
+table{width:100%;border-collapse:collapse}td,th{border:1px solid #cddde1;padding:8px;text-align:left}
+svg{width:100%;height:auto;background:#bfe0ea;border-radius:6px}
+.note{font-size:13px;color:#55707a}
+</style></head><body>
+<header><b>Cyclone Watch</b><nav>
+<button class="on" data-p="home">Home</button><button data-p="classify">Classify</button><button data-p="path">Path</button><button data-p="alerts">Alerts</button>
+</nav></header>
+<main>
+<section id="home" class="on">
+<div class="box"><h1>Cyclone identification, classification and prediction</h1>
+<p>A prototype that helps forecasters and disaster teams check a cyclone’s strength, see its path and read alerts.</p>
+<button class="go" onclick="show('classify')">Classify a cyclone</button></div>
+<div class="box"><h3>How it works</h3><ol><li>Take satellite and weather data</li><li>Find the cyclone</li><li>Classify its strength</li><li>Predict its path</li><li>Send an alert</li></ol></div>
+</section>
+<section id="classify">
+<div class="box"><h2>Classify cyclone strength</h2>
+<label for="w">Wind speed in knots</label><br><br>
+<input id="w" type="number" min="0" max="200" value="55"> <button class="go" onclick="classify()">Classify</button>
+<div id="result" aria-live="polite">Enter a wind speed and press Classify.</div></div>
+<div class="box"><table id="scale"><tr><th>Class (IMD scale)</th><th>Wind speed (knots)</th></tr></table></div>
+</section>
+<section id="path">
+<div class="box"><h2>Cyclone path</h2>
+<svg viewBox="0 0 600 380" role="img" aria-label="Sample cyclone path">
+<path d="M0 0H190L170 90L120 180L80 290L40 260L0 170Z" fill="#b7cf9a"/>
+<polyline points="520,320 450,270 380,230" fill="none" stroke="#05505c" stroke-width="4"/>
+<polyline points="380,230 300,180 220,140 150,115" fill="none" stroke="#d84315" stroke-width="4" stroke-dasharray="10 8"/>
+<g fill="#05505c"><circle cx="520" cy="320" r="7"/><circle cx="450" cy="270" r="7"/></g>
+<circle cx="380" cy="230" r="14" fill="#d84315"/>
+<g fill="#fff" stroke="#d84315" stroke-width="3"><circle cx="300" cy="180" r="7"/><circle cx="220" cy="140" r="7"/><circle cx="150" cy="115" r="7"/></g>
+<g font-size="15" fill="#10303a"><text x="398" y="235">Now</text><text x="300" y="165">+12 h</text><text x="220" y="125">+24 h</text><text x="150" y="100">+36 h</text><text x="450" y="360">Bay of Bengal</text></g>
+</svg>
+<p class="note">Solid line: past track. Dashed line: predicted track. Sample data, not a real forecast.</p></div>
+</section>
+<section id="alerts">
+<div class="box" style="border-left:8px solid #d84315"><h2>Severe Cyclonic Storm alert</h2>
+<table><tr><th>Location</th><td>13.5° N, 84.0° E (Bay of Bengal)</td></tr><tr><th>Wind speed</th><td>55 knots</td></tr><tr><th>Predicted movement</th><td>North-west, towards the coast</td></tr><tr><th>Advice</th><td>Fishermen should not go to sea. Coastal residents should follow official warnings.</td></tr></table>
+<p class="note">Demonstration alert using sample data.</p></div>
+</section>
+</main>
+<script>
+function show(p){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===p));
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+const levels=[[120,'Super Cyclonic Storm','120 and above','#6a1b9a'],[90,'Extremely Severe Cyclonic Storm','90–119','#b71c1c'],[64,'Very Severe Cyclonic Storm','64–89','#d84315'],[48,'Severe Cyclonic Storm','48–63','#ef6c00'],[34,'Cyclonic Storm','34–47','#f9a825'],[28,'Deep Depression','28–33','#0277bd'],[17,'Depression','17–27','#00838f'],[0,'Low pressure area','below 17','#607d8b']];
+for(const l of levels){const r=document.getElementById('scale').insertRow();r.insertCell().textContent=l[1];r.insertCell().textContent=l[2]}
+function classify(){const v=document.getElementById('w').value,o=document.getElementById('result'),n=Number(v);
+if(v===''||n<0||n>200){o.textContent='Enter a wind speed from 0 to 200 knots.';o.style.borderColor='#999';return}
+const l=levels.find(x=>Math.floor(n)>=x[0]);o.textContent=l[1]+(n>=48?' – alert needed':'');o.style.borderColor=l[3]}
+classify();
+</script>
+</body></html>
